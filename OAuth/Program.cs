@@ -1,17 +1,9 @@
 using Asp.Versioning;
 using AssetManagement.API.Extensions;
-using Azure.Identity;
-using Azure.Security.KeyVault.Certificates;
-using Microsoft.Azure.Management.Storage.Fluent.Models;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Identity.Web;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
-using System.Reflection.Metadata;
 
 var builder = WebApplication.CreateBuilder(args);
-
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>
@@ -27,7 +19,7 @@ builder.Services.AddSwaggerGen(c =>
                 TokenUrl = new Uri("https://login.microsoftonline.com/45d53a40-131c-4896-94ef-8cd3538b3834/oauth2/v2.0/token"),
                 Scopes = new Dictionary<string, string>
                 {
-                    { "api://f8d0efe4-ecda-4f40-9a0f-659600177079/.default", "Access API" }
+                    { "f8d0efe4-ecda-4f40-9a0f-659600177079/.default", "Access API" }
                 }
             }
         }
@@ -57,16 +49,16 @@ builder.Services.AddSingleton<IConfiguration>(builder.Configuration);
 // ✅ OAuth 2.0
 builder.Services.AddMicrosoftIdentityWebApiAuthentication(builder.Configuration, "AzureAd");
 //all ad users
-builder.Services.AddAuthorization();
+//builder.Services.AddAuthorization();
 // Specific AD group
-//builder.Services.AddAuthorization(options =>
-//{
-//    options.AddPolicy("GroupOnly", policy =>
-//        policy.RequireAssertion(context =>
-//            context.User.Claims.Any(c =>
-//                c.Type == "groups" &&
-//                c.Value == "YOUR_GROUP_ID")));
-//});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("GroupOnly", policy =>
+        policy.RequireAssertion(context =>
+            context.User.Claims.Any(c =>
+                c.Type == "groups" &&
+                c.Value == "Auth_Test")));
+});
 
 builder.Services.AddApiVersioning(options =>
 {
